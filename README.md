@@ -262,3 +262,7 @@ needed them.
 ## Versions
 
 `VERSION` holds this example's version; [CHANGELOG.md](CHANGELOG.md) lists the changes.
+
+## Licence
+
+Copyright 2026 klxdev. Licensed under the [Apache License, Version 2.0](LICENSE).
