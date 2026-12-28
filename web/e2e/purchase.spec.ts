@@ -12,6 +12,7 @@ import { chromium, expect, test } from "@playwright/test";
 function unavailable(): string {
   const exe = chromium.executablePath();
   if (!existsSync(exe)) return `Chromium for Playwright is not installed (${exe}); run \`npx playwright install chromium\` in web/`;
+  if (process.platform === "win32") return ""; // it has no --version there, and brings its libraries
   const r = spawnSync(exe, ["--headless", "--version"], { encoding: "utf8" });
   if (r.status === 0) return "";
   const why = /error while loading shared libraries: \S+/.exec(r.stderr ?? "")?.[0] ?? `exit ${r.status}`;

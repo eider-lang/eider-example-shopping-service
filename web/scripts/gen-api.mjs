@@ -14,7 +14,8 @@ import { fileURLToPath } from "node:url";
 import openapiTS, { astToString } from "openapi-typescript";
 
 const web = join(dirname(fileURLToPath(import.meta.url)), "..");
-const server = process.env.SHOP_SERVER_BIN ?? join(web, "..", "server", "target", "server");
+const exe = process.platform === "win32" ? ".exe" : "";
+const server = process.env.SHOP_SERVER_BIN ?? join(web, "..", "server", "target", `server${exe}`);
 if (!existsSync(server)) {
   console.error(`gen-api: ${server} is missing; build it first (sh scripts/build.sh)`);
   process.exit(2);
