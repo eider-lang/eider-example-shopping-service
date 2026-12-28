@@ -3,9 +3,9 @@ version = 1
 
 [[package]]
 name = "json"
-version = "0.10.0"
-source = "git+https://github.com/klxdev/eider-json.git#177f5b2135ce8df306d56ae2230a158bc89bb4cd"
-hash = "sha256-c5b0f23061f3015d32055acbfd4065f1db605e1afee09886e6560f1fb0f428e0"
+version = "0.11.0"
+source = "git+https://github.com/klxdev/eider-json.git#55ec3e5fcff32c523e3f819838cbbbcd61509902"
+hash = "sha256-25b9556955f9b8b87b5465d731e2fd3f27b85873478bfefebe6c774fe9587d10"
 deps = []
 grants = []
 

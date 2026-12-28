@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.11.0
+
+For Eider 0.11: the version and the `eider` series move to 0.11 with the toolchain.
 
 - Builds and passes its tests on Windows too. The WebAssembly module needs a clang with the wasm32 target (`WASM_CC`), which
   LLVM's own release has and LLVM-MinGW's does not.
