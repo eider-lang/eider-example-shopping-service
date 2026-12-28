@@ -8,7 +8,7 @@
 //! encoded slash (`%2F`) can't smuggle a `..` past the check: the joined text is split
 //! again here.
 //!
-//! eider-http has no static-file handler yet (filed as klxdev/eider-http#7); this
+//! eider-http has no static-file handler yet (filed as eider-lang/eider-http#7); this
 //! is the small one an app needs, and the only code in the server that uses `fs`.
 
 import core.sys

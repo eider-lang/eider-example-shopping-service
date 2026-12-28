@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.1
+
+- The libraries come from their new addresses, `github.com/eider-lang` (eider-lang#314).
+
 ## 0.11.0
 
 For Eider 0.11: the version and the `eider` series move to 0.11 with the toolchain.
