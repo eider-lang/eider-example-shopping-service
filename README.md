@@ -1,7 +1,7 @@
 # Eider Shop: an example shopping service
 
 A small shop with a catalog, carts, coupons, checkout and order history, written to show
-[Eider](https://github.com/klxdev/eider-lang) for real service development. The backend is
+[Eider](https://github.com/eider-lang/eider-lang) for real service development. The backend is
 all Eider. The shop's rules (money, cart totals, discounts, tax, stock and input checks) are
 one Eider package that the server compiles natively and the web page loads as
 WebAssembly, so the browser and the server compute the same totals and refuse the same
@@ -9,10 +9,10 @@ input with the same messages. The front end is a thin TypeScript layer over a cl
 generated from the server's `/openapi.json`.
 
 It is built with the published Eider toolchain (0.8.1, `eider = "0.11"`) and the libraries
-at their v0.8 tags (`server/eider.toml` has the exact versions): [eider-http](https://github.com/klxdev/eider-http),
-[eider-openapi](https://github.com/klxdev/eider-openapi),
-[eider-rpc](https://github.com/klxdev/eider-rpc) and
-[eider-json](https://github.com/klxdev/eider-json). No eider-lang checkout is needed.
+at their v0.8 tags (`server/eider.toml` has the exact versions): [eider-http](https://github.com/eider-lang/eider-http),
+[eider-openapi](https://github.com/eider-lang/eider-openapi),
+[eider-rpc](https://github.com/eider-lang/eider-rpc) and
+[eider-json](https://github.com/eider-lang/eider-json). No eider-lang checkout is needed.
 
 ## Architecture
 
@@ -138,7 +138,7 @@ has two kinds of export (`shared-wasm/wasm.ei`):
 
 `web/src/shop.ts` wraps them in typed functions over the generated loader (`shared.js`,
 `shared.d.ts`): about 90 lines, with no hand-written instantiation, input buffer or output
-capture. When records can cross ([typescript_models](https://github.com/klxdev/eider-lang/blob/main/docs/design/typescript_models.md)),
+capture. When records can cross ([typescript_models](https://github.com/eider-lang/eider-lang/blob/main/docs/design/typescript_models.md)),
 the line format and the JSON parsing go away too. Spots that will simplify as the language
 grows are marked `// TODO(<repo>#<n>)` in the code.
 
@@ -231,24 +231,24 @@ open. Closed ones were fixed in Eider 0.4 or 0.5 and the code uses the fix.
 
 | Issue | What | State |
 |---|---|---|
-| [eider-lang#136](https://github.com/klxdev/eider-lang/issues/136) | WebAssembly exports: Strings, Lists and records across the boundary | closed (Strings and `List[u8]` in 0.4) |
-| [eider-lang#137](https://github.com/klxdev/eider-lang/issues/137) | `--wasm` modules that use core.sys's text helpers import unresolved `ec_*` functions | closed |
-| [eider-lang#138](https://github.com/klxdev/eider-lang/issues/138) | The wasm loader keeps memory private, so an `eider_write` override can't read the text | closed |
-| [eider-lang#139](https://github.com/klxdev/eider-lang/issues/139) | Host imports (`extern` in `--wasm` modules): document and type them | open, not needed here any more |
-| [eider-lang#140](https://github.com/klxdev/eider-lang/issues/140) | `eider test` and `eider check` for a library module without `main` | closed |
-| [eider-lang#143](https://github.com/klxdev/eider-lang/issues/143) | Infer a match arm's type from its sibling arms | open |
-| [eider-lang#144](https://github.com/klxdev/eider-lang/issues/144) | Checked integer arithmetic returning Option | open |
-| [eider-lang#145](https://github.com/klxdev/eider-lang/issues/145) | A receiver's own method call in an argument of its `inout` call (E0301) | open |
-| [eider-lang#146](https://github.com/klxdev/eider-lang/issues/146) | Continue a method chain on the next line | closed (not planned) |
-| [eider-lang#147](https://github.com/klxdev/eider-lang/issues/147) | `eider run --watch` | open |
-| [eider-lang#149](https://github.com/klxdev/eider-lang/issues/149) | Explicit type arguments in calls (`json.from_json[T](x)`), inferring a generic result through `?` | open, not needed here any more (`openapi.json_body`) |
-| [eider-lang#162](https://github.com/klxdev/eider-lang/issues/162) | Errors in a test file without `main` are reported against another file | open |
-| [eider-lang#163](https://github.com/klxdev/eider-lang/issues/163) | `eider lint` for a library module or package without `main` | open (`shared` can't be linted, and the test files without a `main`; the rest is, clean) |
-| [eider-http#7](https://github.com/klxdev/eider-http/issues/7) | A static-file handler | open |
-| [eider-http#8](https://github.com/klxdev/eider-http/issues/8) | `access_log` should write through a `std/log` Logger | closed (`access_log_with`, 0.5) |
-| [eider-json#2](https://github.com/klxdev/eider-json/issues/2) | `to_string`/`from_string`: JSON as String, not List[u8] | closed (0.5) |
-| [eider-rpc#2](https://github.com/klxdev/eider-rpc/issues/2) | Serving JSON-RPC shouldn't need a `net, io, clock` grant | open |
-| [eider-openapi#3](https://github.com/klxdev/eider-openapi/issues/3) | String accessors on `openapi.Input` | open (`query_text` and `path_text` shipped in 0.5 and are used) |
+| [eider-lang#136](https://github.com/eider-lang/eider-lang/issues/136) | WebAssembly exports: Strings, Lists and records across the boundary | closed (Strings and `List[u8]` in 0.4) |
+| [eider-lang#137](https://github.com/eider-lang/eider-lang/issues/137) | `--wasm` modules that use core.sys's text helpers import unresolved `ec_*` functions | closed |
+| [eider-lang#138](https://github.com/eider-lang/eider-lang/issues/138) | The wasm loader keeps memory private, so an `eider_write` override can't read the text | closed |
+| [eider-lang#139](https://github.com/eider-lang/eider-lang/issues/139) | Host imports (`extern` in `--wasm` modules): document and type them | open, not needed here any more |
+| [eider-lang#140](https://github.com/eider-lang/eider-lang/issues/140) | `eider test` and `eider check` for a library module without `main` | closed |
+| [eider-lang#143](https://github.com/eider-lang/eider-lang/issues/143) | Infer a match arm's type from its sibling arms | open |
+| [eider-lang#144](https://github.com/eider-lang/eider-lang/issues/144) | Checked integer arithmetic returning Option | open |
+| [eider-lang#145](https://github.com/eider-lang/eider-lang/issues/145) | A receiver's own method call in an argument of its `inout` call (E0301) | open |
+| [eider-lang#146](https://github.com/eider-lang/eider-lang/issues/146) | Continue a method chain on the next line | closed (not planned) |
+| [eider-lang#147](https://github.com/eider-lang/eider-lang/issues/147) | `eider run --watch` | open |
+| [eider-lang#149](https://github.com/eider-lang/eider-lang/issues/149) | Explicit type arguments in calls (`json.from_json[T](x)`), inferring a generic result through `?` | open, not needed here any more (`openapi.json_body`) |
+| [eider-lang#162](https://github.com/eider-lang/eider-lang/issues/162) | Errors in a test file without `main` are reported against another file | open |
+| [eider-lang#163](https://github.com/eider-lang/eider-lang/issues/163) | `eider lint` for a library module or package without `main` | open (`shared` can't be linted, and the test files without a `main`; the rest is, clean) |
+| [eider-http#7](https://github.com/eider-lang/eider-http/issues/7) | A static-file handler | open |
+| [eider-http#8](https://github.com/eider-lang/eider-http/issues/8) | `access_log` should write through a `std/log` Logger | closed (`access_log_with`, 0.5) |
+| [eider-json#2](https://github.com/eider-lang/eider-json/issues/2) | `to_string`/`from_string`: JSON as String, not List[u8] | closed (0.5) |
+| [eider-rpc#2](https://github.com/eider-lang/eider-rpc/issues/2) | Serving JSON-RPC shouldn't need a `net, io, clock` grant | open |
+| [eider-openapi#3](https://github.com/eider-lang/eider-openapi/issues/3) | String accessors on `openapi.Input` | open (`query_text` and `path_text` shipped in 0.5 and are used) |
 
 Already tracked, and waited on here: embedding the built front end in the binary (`comptime embed` takes text only, eider-lang#160; see CHANGELOG), `let ... else` (#106), List literals (#49), `if` as an
 argument (#48), computed `assert`/`panic` messages (#47), grants per imported module (#60),

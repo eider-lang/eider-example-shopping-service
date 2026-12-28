@@ -7,7 +7,7 @@
 #   server/, shared/ or shared-wasm/ changes; a change in shared/ or shared-wasm/ also
 #   rebuilds the WebAssembly module,
 #   and a change in server/ regenerates the TypeScript client (Vite reloads the page).
-#   eider has no watch mode (filed as klxdev/eider-lang#147), so this polls once a second.
+#   eider has no watch mode (filed as eider-lang/eider-lang#147), so this polls once a second.
 # - Vite serves the page with hot reload on :5173 and the page calls the server directly
 #   (VITE_API_BASE), which allows that origin with CORS.
 # Ctrl-C stops both.

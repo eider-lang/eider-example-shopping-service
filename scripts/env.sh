@@ -11,7 +11,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 export PATH="$HOME/.eider/bin:$PATH"
 
 if ! command -v eider >/dev/null 2>&1; then
-    echo "eider is not installed: download install.sh from the latest klxdev/eider-lang release and run \`sh install.sh --toolchain\`" >&2
+    echo "eider is not installed: download install.sh from the latest eider-lang/eider-lang release and run \`sh install.sh --toolchain\`" >&2
     exit 2
 fi
 
