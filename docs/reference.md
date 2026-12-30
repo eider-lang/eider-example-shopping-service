@@ -113,7 +113,7 @@ JSON and in JavaScript.
 
 ### The WebAssembly boundary today
 
-In Eider 0.11 an `export fn` takes and returns integers, floats, `bool`, `String` (a JavaScript
+In Eider 0.12 an `export fn` takes and returns integers, floats, `bool`, `String` (a JavaScript
 `string`) and `List[u8]` (a `Uint8Array`), but not yet records or other lists. So the module
 has two kinds of export (`shared-wasm/wasm.ei`):
 

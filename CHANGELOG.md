@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.12.0
 
 - For Eider 0.12: `main` returns an `error.Failure`, and the libraries' errors are typed.
 

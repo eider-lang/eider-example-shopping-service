@@ -5,7 +5,7 @@ Building, running with rebuilds, and testing. The short version is in the [READM
 
 ## Running it
 
-Requirements: `eider` with the 0.11 toolchain (from eider-lang's latest release:
+Requirements: `eider` with the 0.12 toolchain (from eider-lang's latest release:
 `sh install.sh --toolchain`), clang 17+ with the wasm32 target and `wasm-ld`, and Node 20.19+.
 
 ```sh

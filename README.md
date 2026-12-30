@@ -22,7 +22,7 @@ It has a catalog, carts, coupons, checkout and order history. The backend is all
 
 ## Get started
 
-You need [Eider](https://github.com/eider-lang/eider-lang#get-started) 0.11, clang 17 or newer with the wasm32 target, `wasm-ld`, and
+You need [Eider](https://github.com/eider-lang/eider-lang#get-started) 0.12, clang 17 or newer with the wasm32 target, `wasm-ld`, and
 Node 20.19 or newer.
 
 ```sh
@@ -92,7 +92,7 @@ pub fn subtotal(lines: List[Line]) -> Result[money.Money, shared.ShopError] {
 
 It uses [eider-http](https://github.com/eider-lang/eider-http), [eider-openapi](https://github.com/eider-lang/eider-openapi),
 [eider-rpc](https://github.com/eider-lang/eider-rpc), [eider-json](https://github.com/eider-lang/eider-json) and
-[eider-logging](https://github.com/eider-lang/eider-logging), all at 0.11.1. The routes, the rules in numbers and the design are in
+[eider-logging](https://github.com/eider-lang/eider-logging), all at 0.12.0. The routes, the rules in numbers and the design are in
 [docs/reference.md](docs/reference.md).
 
 ## Limits
