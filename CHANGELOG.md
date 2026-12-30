@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- For Eider 0.12: `main` returns an `error.Failure`, and the libraries' errors are typed.
+
 ## 0.11.1
 
 - The libraries come from their new addresses, `github.com/eider-lang` (eider-lang#314).

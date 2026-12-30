@@ -32,6 +32,7 @@ import std.service
 import std.task
 import std.time
 import std.env
+import std.error
 import http.server
 import http.middleware
 import http.metrics
@@ -59,7 +60,7 @@ fn web_root(set: String) -> List[u8] uses fs {
 
 fn wall_ns() -> i64 uses clock { time.wall_ns() }
 
-fn main() -> Result[(), String] uses io, fs, net, clock, threads {
+fn main() -> Result[(), error.Failure] uses io, fs, net, clock, threads {
     let cfg = settings()?
     if cfg.openapi {
         let no_admin = |t: List[u8]| -> Option[List[u8]] { None }
