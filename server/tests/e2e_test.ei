@@ -212,7 +212,7 @@ fn main() -> i32 uses io, fs, net, clock, threads {
     // ---- four shoppers race for the last two pins: the Lock makes checkout atomic
     let mut g: task.Group[i64] = task.group(tok.child())
     for w in 0..4 {
-        g.spawn(|tk: task.Token| -> Result[i64, error.Failure] {
+        g.spawn(|tk| -> Result[i64, error.Failure] {
             let mut cc = client.connect(addr, tk.bound(dl))?
             let cr = cc.request(http.request("POST", lit("/api/carts")), tk.bound(dl))?
             let p = bytes.concat(lit("/api/carts/"), bytes.from_i64(int_at(cr.body, one("id"))))
