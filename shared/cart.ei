@@ -19,26 +19,26 @@ import shared.validate
 
 /// Sales tax, in basis points: 8.25%. Charged on the subtotal after discounts, not on
 /// shipping.
-pub const TAX_BP: i64 = 825
+const TAX_BP: i64 = 825
 
 /// Shipping for an order under FREE_SHIPPING_FROM: $5.99.
-pub const SHIPPING_CENTS: i64 = 599
+const SHIPPING_CENTS: i64 = 599
 
 /// Orders of $50.00 or more (after discounts) ship free.
-pub const FREE_SHIPPING_FROM: i64 = 5000
+const FREE_SHIPPING_FROM: i64 = 5000
 
 /// A product in a cart, and how many.
-pub type Item = { product_id: i64, qty: i64 }
+type Item = { product_id: i64, qty: i64 }
 
 /// An item with its unit price: what pricing needs.
 @[derive(Serialize)]
-pub type Line = { product_id: i64, @[serialization(with = money)] unit: money.Money, qty: i64 }
+type Line = { product_id: i64, @[serialization(with = money)] unit: money.Money, qty: i64 }
 
 /// The price of a cart. `coupon_applied` is false when a coupon was given but the subtotal
 /// is below its minimum (the cart changed after the coupon was added). In JSON (the
 /// server's API) its members are the amounts in cents: `{"subtotal_cents":...}`.
 @[derive(Serialize)]
-pub type Quote = {
+type Quote = {
     @[serialization(name = "subtotal_cents", with = money)] subtotal: money.Money
     @[serialization(name = "discount_cents", with = money)] discount: money.Money
     @[serialization(name = "shipping_cents", with = money)] shipping: money.Money
@@ -47,7 +47,7 @@ pub type Quote = {
     coupon_applied: bool
 }
 
-fn find(items: List[Item], product_id: i64) -> Option[usize] {
+private fn find(items: List[Item], product_id: i64) -> Option[usize] {
     for i in 0..items.len() {
         if items[i].product_id == product_id { return Some(i) }
     }
@@ -56,7 +56,7 @@ fn find(items: List[Item], product_id: i64) -> Option[usize] {
 
 /// Adds `qty` of a product (`have` in stock) to the cart, merging with its line if it is
 /// there already. On Err the cart is unchanged.
-pub fn add(inout items: List[Item], product_id: i64, qty: i64, have: i64) -> Result[i64, shared.ShopError] {
+fn add(inout items: List[Item], product_id: i64, qty: i64, have: i64) -> Result[i64, shared.ShopError] {
     validate.qty(qty)?
     match find(items, product_id) {
         Some(i) => {
@@ -75,7 +75,7 @@ pub fn add(inout items: List[Item], product_id: i64, qty: i64, have: i64) -> Res
 }
 
 /// Sets a product's quantity; 0 removes it. A product that isn't in the cart is added.
-pub fn set(inout items: List[Item], product_id: i64, qty: i64, have: i64) -> Result[i64, shared.ShopError] {
+fn set(inout items: List[Item], product_id: i64, qty: i64, have: i64) -> Result[i64, shared.ShopError] {
     if qty == 0 {
         if find(items, product_id).is_some() { remove(inout items, product_id)? }
         return Ok(0)
@@ -93,7 +93,7 @@ pub fn set(inout items: List[Item], product_id: i64, qty: i64, have: i64) -> Res
 }
 
 /// Removes a product from the cart.
-pub fn remove(inout items: List[Item], product_id: i64) -> Result[i64, shared.ShopError] {
+fn remove(inout items: List[Item], product_id: i64) -> Result[i64, shared.ShopError] {
     if find(items, product_id).is_none() { return Err(shared.NotInCart(product_id)) }
     let mut keep: List[Item] = List.new()
     for it in items {
@@ -104,12 +104,12 @@ pub fn remove(inout items: List[Item], product_id: i64) -> Result[i64, shared.Sh
 }
 
 /// unit * qty, checked.
-pub fn line_total(l: Line) -> Result[money.Money, shared.ShopError] {
+fn line_total(l: Line) -> Result[money.Money, shared.ShopError] {
     Ok(money.times(l.unit, l.qty)?)
 }
 
 /// The sum of the lines, checked.
-pub fn subtotal(lines: List[Line]) -> Result[money.Money, shared.ShopError] {
+fn subtotal(lines: List[Line]) -> Result[money.Money, shared.ShopError] {
     let mut s = money.zero()
     for l in lines {
         s = money.add(s, line_total(l)?)?
@@ -118,14 +118,14 @@ pub fn subtotal(lines: List[Line]) -> Result[money.Money, shared.ShopError] {
 }
 
 /// Shipping for an order whose discounted subtotal is `after`.
-pub fn shipping(lines: List[Line], after: money.Money, free: bool) -> money.Money {
+fn shipping(lines: List[Line], after: money.Money, free: bool) -> money.Money {
     if lines.len() == 0 || free || after.cents >= FREE_SHIPPING_FROM { return money.zero() }
     money.Money(SHIPPING_CENTS)
 }
 
 /// The price of `lines` with an optional coupon.
 // TODO(eider-lang#106): `let Some(c) = applied else { ... }` would flatten the match
-pub fn quote(lines: List[Line], c: Option[coupon.Coupon]) -> Result[Quote, shared.ShopError] {
+fn quote(lines: List[Line], c: Option[coupon.Coupon]) -> Result[Quote, shared.ShopError] {
     let sub = subtotal(lines)?
     let mut discount = money.zero()
     let mut free = false

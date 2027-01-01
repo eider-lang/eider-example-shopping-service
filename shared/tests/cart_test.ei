@@ -9,9 +9,9 @@ import shared.coupon
 import shared.validate
 
 
-fn m(c: i64) -> money.Money { money.of(c).unwrap() }
+private fn m(c: i64) -> money.Money { money.of(c).unwrap() }
 
-fn line(id: i64, unit: i64, qty: i64) -> cart.Line { cart.Line(id, m(unit), qty) }
+private fn line(id: i64, unit: i64, qty: i64) -> cart.Line { cart.Line(id, m(unit), qty) }
 
 test "add merges lines and checks quantity and stock" {
     let mut items: List[cart.Item] = List.new()
@@ -110,7 +110,7 @@ test "names" {
     assert validate.name(strings_of(80)).is_ok()
 }
 
-fn strings_of(n: i64) -> String {
+private fn strings_of(n: i64) -> String {
     let mut s = String.from("")
     for i in 0..n { s.push_str("é") }
     s

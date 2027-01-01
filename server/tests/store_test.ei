@@ -5,7 +5,7 @@ import shared.money
 import server.store
 
 
-fn s() -> store.Store { store.store() }
+private fn s() -> store.Store { store.store() }
 
 test "catalog" {
     let st = s()

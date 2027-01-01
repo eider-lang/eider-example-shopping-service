@@ -72,7 +72,7 @@ From [`shared/cart.ei`](shared/cart.ei). The `?` passes an error on, and `money.
 
 ```rust
 /// The sum of the lines, checked.
-pub fn subtotal(lines: List[Line]) -> Result[money.Money, shared.ShopError] {
+fn subtotal(lines: List[Line]) -> Result[money.Money, shared.ShopError] {
     let mut s = money.zero()
     for l in lines {
         s = money.add(s, line_total(l)?)?

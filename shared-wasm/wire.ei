@@ -28,7 +28,7 @@ import shared.coupon
 import shared.validate
 
 /// A parsed request.
-pub type Request = {
+type Request = {
     lines: List[cart.Line]
     coupon: Option[String]
     name: String
@@ -38,11 +38,11 @@ pub type Request = {
     stock: i64
 }
 
-fn is(a: String, b: str) -> bool { a == String.from(b) }
+private fn is(a: String, b: str) -> bool { a == String.from(b) }
 
-fn bad(what: str) -> shared.ShopError { shared.BadInput(String.from(what)) }
+private fn bad(what: str) -> shared.ShopError { shared.BadInput(String.from(what)) }
 
-fn int(s: String) -> Result[i64, shared.ShopError] {
+private fn int(s: String) -> Result[i64, shared.ShopError] {
     match strings.parse_u64(s) {
         Ok(n) => {
             if n > 9223372036854775807 { return Err(bad("number too large")) }
@@ -53,7 +53,7 @@ fn int(s: String) -> Result[i64, shared.ShopError] {
 }
 
 /// Parses a request (see the module comment).
-pub fn parse(src: String) -> Result[Request, shared.ShopError] {
+fn parse(src: String) -> Result[Request, shared.ShopError] {
     let mut req = Request(List.new(), None, String.from(""), String.from(""), 0, 0, 0)
     for l in strings.lines(src) {
         if l.len() > 0 {
@@ -87,55 +87,55 @@ pub fn parse(src: String) -> Result[Request, shared.ShopError] {
 
 /// One error: `shared.code`, the field it is about, and the message people read.
 @[derive(Serialize)]
-pub type ErrorInfo = { code: i32, field: String, message: String }
+type ErrorInfo = { code: i32, field: String, message: String }
 
 /// `{"ok":false,"errors":[...]}`.
 @[derive(Serialize)]
-pub type Failure = { ok: bool, errors: List[ErrorInfo] }
+type Failure = { ok: bool, errors: List[ErrorInfo] }
 
 /// `{"ok":true}`.
 @[derive(Serialize)]
-pub type Done = { ok: bool }
+type Done = { ok: bool }
 
 /// `{"ok":true,...}` with the members of `body`.
 @[derive(Serialize)]
-pub type Reply[T] = { ok: bool, @[json(flatten)] body: T }
+type Reply[T] = { ok: bool, @[json(flatten)] body: T }
 
 /// `{"ok":true,"coupon":{...}}`.
 @[derive(Serialize)]
-pub type Found = { coupon: coupon.Info }
+type Found = { coupon: coupon.Info }
 
-fn info(e: shared.ShopError) -> ErrorInfo { ErrorInfo(shared.code(e), shared.field(e), shared.message(e)) }
+private fn info(e: shared.ShopError) -> ErrorInfo { ErrorInfo(shared.code(e), shared.field(e), shared.message(e)) }
 
 /// The text of a serialized answer (these records always serialize).
-fn text(r: Result[String, serialization.Error]) -> String { r.unwrap_or(String.from("{{\"ok\":false}}")) }
+private fn text(r: Result[String, serialization.Error]) -> String { r.unwrap_or(String.from("{{\"ok\":false}}")) }
 
 /// The answer for these errors.
-pub fn errors(es: List[shared.ShopError]) -> String {
+fn errors(es: List[shared.ShopError]) -> String {
     let mut infos: List[ErrorInfo] = List.new()
     for e in es { infos.push(info(e)) }
     text(json.to_string(Failure(false, infos)))
 }
 
 /// The answer for one error.
-pub fn error(e: shared.ShopError) -> String {
+fn error(e: shared.ShopError) -> String {
     let mut es: List[shared.ShopError] = List.new()
     es.push(e)
     errors(es)
 }
 
-fn ok[T](body: T) -> String { text(json.to_string(Reply(true, body))) }
+private fn ok[T](body: T) -> String { text(json.to_string(Reply(true, body))) }
 
 // ---- the exports' logic, over a request's text
 
-fn with(src: String, f: fn(Request) -> String) -> String {
+private fn with(src: String, f: fn(Request) -> String) -> String {
     match parse(src) {
         Ok(r) => f(r)
         Err(e) => error(e)
     }
 }
 
-fn quote_of(req: Request) -> String {
+private fn quote_of(req: Request) -> String {
     let mut es: List[shared.ShopError] = List.new()
     for l in req.lines {
         match validate.qty(l.qty) {
@@ -160,14 +160,14 @@ fn quote_of(req: Request) -> String {
     }
 }
 
-fn customer_of(req: Request) -> String {
+private fn customer_of(req: Request) -> String {
     match validate.customer(req.name, req.email) {
         Ok(c) => ok(c)
         Err(es) => errors(es)
     }
 }
 
-fn coupon_of(req: Request) -> String {
+private fn coupon_of(req: Request) -> String {
     match req.coupon {
         Some(code) => {
             match coupon.find(code) {
@@ -179,7 +179,7 @@ fn coupon_of(req: Request) -> String {
     }
 }
 
-fn qty_of(req: Request) -> String {
+private fn qty_of(req: Request) -> String {
     let r = validate.qty(req.qty).and_then(|q: i64| -> Result[i64, shared.ShopError] { validate.stock(req.product, q, req.stock) })
     match r {
         Ok(q) => text(json.to_string(Done(true)))
@@ -188,19 +188,19 @@ fn qty_of(req: Request) -> String {
 }
 
 /// The quote for `line` and `coupon` entries: subtotal, discount, shipping, tax, total.
-pub fn quote(src: String) -> String { with(src, quote_of) }
+fn quote(src: String) -> String { with(src, quote_of) }
 
 /// The cleaned name and email of `name` and `email` entries, or every field error.
-pub fn customer(src: String) -> String { with(src, customer_of) }
+fn customer(src: String) -> String { with(src, customer_of) }
 
 /// The coupon of a `coupon` entry, with its description.
-pub fn find_coupon(src: String) -> String { with(src, coupon_of) }
+fn find_coupon(src: String) -> String { with(src, coupon_of) }
 
 /// Whether `qty` of `product` can be in a cart with `stock` in stock.
-pub fn check_qty(src: String) -> String { with(src, qty_of) }
+fn check_qty(src: String) -> String { with(src, qty_of) }
 
 /// `cents` (decimal text) as money text ("$1,234.05"); "" if it is not an amount in range.
-pub fn format_cents(cents: String) -> String {
+fn format_cents(cents: String) -> String {
     match int(cents) {
         Ok(n) => {
             match money.of(n) {

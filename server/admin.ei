@@ -16,12 +16,12 @@ import shared
 import server.store
 
 @[derive(Serialize, Deserialize)]
-type Restock = { product_id: i64, qty: i64 }
+private type Restock = { product_id: i64, qty: i64 }
 
 @[derive(Serialize, Deserialize)]
-type SetPrice = { product_id: i64, cents: i64 }
+private type SetPrice = { product_id: i64, cents: i64 }
 
-fn refused(e: store.StoreError) -> jsonrpc.Error {
+private fn refused(e: store.StoreError) -> jsonrpc.Error {
     // TODO(eider-lang#143): the annotation; `_ => 0` alone is an i32
     let code: i64 = match e {
         store.Rule(r) => shared.code(r) as i64
@@ -32,9 +32,9 @@ fn refused(e: store.StoreError) -> jsonrpc.Error {
 
 /// The `data` of a refused change: the shared rule's code.
 @[derive(Serialize)]
-type RuleCode = { code: i64 }
+private type RuleCode = { code: i64 }
 
-fn lift[T](r: Result[T, store.StoreError]) -> Result[T, jsonrpc.Error] {
+private fn lift[T](r: Result[T, store.StoreError]) -> Result[T, jsonrpc.Error] {
     match r {
         Ok(v) => Ok(v)
         Err(e) => Err(refused(e))
@@ -42,7 +42,7 @@ fn lift[T](r: Result[T, store.StoreError]) -> Result[T, jsonrpc.Error] {
 }
 
 /// The admin methods, over a store.
-type Admin = { s: store.Store }
+private type Admin = { s: store.Store }
 
 impl service.Service for Admin {
     fn register(self, inout r: service.Registry) {
@@ -54,7 +54,7 @@ impl service.Service for Admin {
 }
 
 /// The admin methods over `s`.
-pub fn table(s: store.Store) -> jsonrpc.Table {
+fn table(s: store.Store) -> jsonrpc.Table {
     let mut t = jsonrpc.table()
     service.mount(inout t, "admin", Admin(s))
     t

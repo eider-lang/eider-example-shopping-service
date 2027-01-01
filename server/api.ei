@@ -38,7 +38,7 @@ import server.store
 
 // ---- errors
 
-fn shop_problem(e: shared.ShopError) -> problem.ApiError {
+private fn shop_problem(e: shared.ShopError) -> problem.ApiError {
     let mut p = problem.with_detail(shared.status(e), shared.message(e).bytes())
     let f = shared.field(e)
     if f.len() > 0 {
@@ -50,7 +50,7 @@ fn shop_problem(e: shared.ShopError) -> problem.ApiError {
 
 /// A store error as problem+json: the shared rule's status and message, a field error
 /// naming the member it is about.
-pub fn to_problem(e: store.StoreError) -> problem.ApiError {
+fn to_problem(e: store.StoreError) -> problem.ApiError {
     match e {
         store.Rule(r) => shop_problem(r)
         store.Invalid(es) => {
@@ -66,7 +66,7 @@ pub fn to_problem(e: store.StoreError) -> problem.ApiError {
     }
 }
 
-fn lift[T](r: Result[T, store.StoreError]) -> Result[T, problem.ApiError] {
+private fn lift[T](r: Result[T, store.StoreError]) -> Result[T, problem.ApiError] {
     match r {
         Ok(v) => Ok(v)
         Err(e) => Err(to_problem(e))
@@ -96,33 +96,33 @@ impl derive.Schematic for store.Order {}
 /// decoder enforces them, `json_schema()` states them, and the 400 names the field. The
 /// checkout body is `validate.Customer`, the record the shared package checks at checkout.
 @[derive(Serialize, Deserialize, Schematic)]
-type AddIn = {
+private type AddIn = {
     @[check(min = 1)] product_id: i64
     @[check(min = 1, max = validate.MAX_QTY)] qty: i64
 }
 
 @[derive(Serialize, Deserialize, Schematic)]
-type QtyIn = { @[check(min = 0, max = validate.MAX_QTY)] qty: i64 }
+private type QtyIn = { @[check(min = 0, max = validate.MAX_QTY)] qty: i64 }
 
 @[derive(Serialize, Deserialize, Schematic)]
-type CodeIn = { @[check(min_len = 1, max_len = 32)] code: String }
+private type CodeIn = { @[check(min_len = 1, max_len = 32)] code: String }
 
 /// An order as the API shows it: the order's members and when it was placed (RFC 3339).
 @[derive(Serialize, Schematic)]
-type OrderBody = { @[json(flatten)] order: store.Order, created_at: String }
+private type OrderBody = { @[json(flatten)] order: store.Order, created_at: String }
 
-fn order_body(o: store.Order) -> OrderBody {
+private fn order_body(o: store.Order) -> OrderBody {
     let at = time.timestamp(o.created_ns / 1000000000, o.created_ns % 1000000000).rfc3339()
     OrderBody(o, at)
 }
 
-fn order_bodies(os: List[store.Order]) -> List[OrderBody] {
+private fn order_bodies(os: List[store.Order]) -> List[OrderBody] {
     let mut bodies: List[OrderBody] = List.new()
     for o in os { bodies.push(order_body(o)) }
     bodies
 }
 
-fn coupon_infos(cs: List[coupon.Coupon]) -> List[coupon.Info] {
+private fn coupon_infos(cs: List[coupon.Coupon]) -> List[coupon.Info] {
     let mut infos: List[coupon.Info] = List.new()
     for c in cs { infos.push(coupon.info(c)) }
     infos
@@ -133,7 +133,7 @@ fn coupon_infos(cs: List[coupon.Coupon]) -> List[coupon.Info] {
 // parameters, which are not fields, the descriptions, and the references to components
 
 /// `s` with its property `name` replaced by `p`.
-fn with(s: schema.Schema, name: str, p: schema.Schema) -> schema.Schema {
+private fn with(s: schema.Schema, name: str, p: schema.Schema) -> schema.Schema {
     let key = String.from(name).bytes()
     let mut out = s.copy()
     for i in 0..out.props.len() {
@@ -142,29 +142,29 @@ fn with(s: schema.Schema, name: str, p: schema.Schema) -> schema.Schema {
     out
 }
 
-fn id_schema() -> schema.Schema { schema.integer().format("int64").min(1) }
+private fn id_schema() -> schema.Schema { schema.integer().format("int64").min(1) }
 
-fn email_schema() -> schema.Schema { schema.string().format("email").min_length(3).max_length(validate.MAX_EMAIL) }
+private fn email_schema() -> schema.Schema { schema.string().format("email").min_length(3).max_length(validate.MAX_EMAIL) }
 
-fn product_schema() -> schema.Schema { store.Product.json_schema().describe("A product in the catalog") }
+private fn product_schema() -> schema.Schema { store.Product.json_schema().describe("A product in the catalog") }
 
-fn line_schema() -> schema.Schema { store.ViewLine.json_schema().describe("A cart line with its product's current price and stock") }
+private fn line_schema() -> schema.Schema { store.ViewLine.json_schema().describe("A cart line with its product's current price and stock") }
 
-fn cart_schema(line: schema.Schema, quote: schema.Schema) -> schema.Schema {
+private fn cart_schema(line: schema.Schema, quote: schema.Schema) -> schema.Schema {
     let s = store.CartView.json_schema().describe("A shopping cart")
     with(with(s, "lines", schema.array(line).max_length(validate.MAX_LINES)), "quote", quote)
 }
 
-fn order_line_schema() -> schema.Schema { store.OrderLine.json_schema().describe("A line of an order, at the price paid") }
+private fn order_line_schema() -> schema.Schema { store.OrderLine.json_schema().describe("A line of an order, at the price paid") }
 
-fn order_schema(line: schema.Schema, quote: schema.Schema) -> schema.Schema {
+private fn order_schema(line: schema.Schema, quote: schema.Schema) -> schema.Schema {
     let s = OrderBody.json_schema().describe("A placed order")
     with(with(with(s, "lines", schema.array(line)), "quote", quote), "created_at", schema.string().format("date-time"))
 }
 
 /// The described API over `s`. `now_ns` is the wall clock (orders' created_at), passed in so
 /// tests can fix it.
-pub fn service(s: store.Store, now_ns: fn() -> i64) -> openapi.Service {
+fn service(s: store.Store, now_ns: fn() -> i64) -> openapi.Service {
     let mut svc = openapi.service("Eider Shop API", "0.5.0")
     svc.describe("An example shop: a catalog, carts priced by Eider code shared with the web page as WebAssembly, checkout and orders.")
     let quote = svc.component("Quote", cart.Quote.json_schema().describe("What a cart costs, computed by the shared package (shared/cart.ei)"))

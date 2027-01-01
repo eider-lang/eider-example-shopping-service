@@ -18,7 +18,7 @@ import shared.money
 
 /// Everything the shop can refuse. Each variant has a stable code (`code`), which is how an
 /// error crosses the WebAssembly boundary in the integer exports (the text exports carry it in JSON).
-pub type ShopError =
+type ShopError =
     | AmountTooLarge
     | QtyOutOfRange(min: i64, max: i64)
     | OutOfStock(product_id: i64, wanted: i64, have: i64)
@@ -38,7 +38,7 @@ impl From[money.MoneyError] for ShopError {
 }
 
 /// The error's stable code (1 to 12); the TypeScript side switches on it.
-pub fn code(e: ShopError) -> i32 {
+fn code(e: ShopError) -> i32 {
     match e {
         AmountTooLarge => 1
         QtyOutOfRange { .. } => 2
@@ -56,7 +56,7 @@ pub fn code(e: ShopError) -> i32 {
 }
 
 /// The field a request error is about, for problem+json and form errors.
-pub fn field(e: ShopError) -> String {
+fn field(e: ShopError) -> String {
     match e {
         QtyOutOfRange { .. } | OutOfStock { .. } => String.from("qty")
         UnknownProduct { .. } | NotInCart { .. } => String.from("product_id")
@@ -69,7 +69,7 @@ pub fn field(e: ShopError) -> String {
 
 /// What went wrong, for people. The server's problem+json `detail` and the web page show
 /// this same text.
-pub fn message(e: ShopError) -> String {
+fn message(e: ShopError) -> String {
     match e {
         AmountTooLarge => String.from("the amount is too large")
         QtyOutOfRange(min, max) => "the quantity must be {min} to {max}"
@@ -90,7 +90,7 @@ pub fn message(e: ShopError) -> String {
 }
 
 /// The HTTP status the server answers an error with.
-pub fn status(e: ShopError) -> i32 {
+fn status(e: ShopError) -> i32 {
     match e {
         UnknownProduct { .. } | NotInCart { .. } => 404
         OutOfStock { .. } => 409

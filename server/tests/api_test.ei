@@ -14,17 +14,17 @@ import server.api
 import server.assets
 
 
-fn lit(s: str) -> List[u8] { String.from(s).bytes() }
+private fn lit(s: str) -> List[u8] { String.from(s).bytes() }
 
-fn text(b: List[u8]) -> String { String.from_bytes(b).unwrap() }
+private fn text(b: List[u8]) -> String { String.from_bytes(b).unwrap() }
 
-fn fixed_now() -> i64 { 1761955200000000000 }   // 2025-11-01T00:00:00Z
+private fn fixed_now() -> i64 { 1761955200000000000 }   // 2025-11-01T00:00:00Z
 
 /// The API over a fresh store, called in process (no socket, thread or port).
-fn client() -> http_testing.Client { http_testing.client(api.service(store.store(), fixed_now).handler()) }
+private fn client() -> http_testing.Client { http_testing.client(api.service(store.store(), fixed_now).handler()) }
 
 /// Every error of `resp` as an answer to `method` `path` (the OpenAPI template).
-fn mismatches(method: str, path: str, resp: http.Response) -> List[String] {
+private fn mismatches(method: str, path: str, resp: http.Response) -> List[String] {
     let mut out: List[String] = List.new()
     for e in openapi.check_response(api.service(store.store(), fixed_now), method, path, resp) {
         out.push(text(e.detail))

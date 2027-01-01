@@ -26,7 +26,7 @@ import shared.coupon
 import shared.validate
 
 @[derive(Serialize)]
-pub type Product = {
+type Product = {
     @[check(min = 1)] id: i64
     @[check(min_len = 1, max_len = 32)] sku: String
     @[check(min_len = 1, max_len = 100)] name: String
@@ -37,11 +37,11 @@ pub type Product = {
 
 /// A cart as stored: items (product and quantity) and the coupon code, if any. Prices are
 /// looked up when the cart is shown or bought, so a price change applies to open carts.
-type CartRec = { id: i64, items: List[cart.Item], coupon: Option[String] }
+private type CartRec = { id: i64, items: List[cart.Item], coupon: Option[String] }
 
 /// A cart line as shown: the item with its product's name, price and stock now.
 @[derive(Serialize)]
-pub type ViewLine = {
+type ViewLine = {
     @[check(min = 1)] product_id: i64
     name: String
     @[serialization(name = "unit_cents", with = money)] unit: money.Money
@@ -51,7 +51,7 @@ pub type ViewLine = {
 }
 
 @[derive(Serialize)]
-pub type CartView = {
+type CartView = {
     @[check(min = 1)] id: i64
     @[check(max_len = validate.MAX_LINES)] lines: List[ViewLine]
     @[check(min_len = 1, max_len = 32)] coupon: Option[String]
@@ -59,7 +59,7 @@ pub type CartView = {
 }
 
 @[derive(Serialize)]
-pub type OrderLine = {
+type OrderLine = {
     @[check(min = 1)] product_id: i64
     name: String
     @[serialization(name = "unit_cents", with = money)] unit: money.Money
@@ -70,7 +70,7 @@ pub type OrderLine = {
 /// An order. In JSON the customer's name and email are the order's own members, and the
 /// API adds `created_at` as RFC 3339 text (server/api.ei, OrderBody).
 @[derive(Serialize)]
-pub type Order = {
+type Order = {
     @[check(min = 1)] id: i64
     lines: List[OrderLine]
     @[check(min_len = 1, max_len = 32)] coupon: Option[String]
@@ -80,7 +80,7 @@ pub type Order = {
 }
 
 /// What the store can refuse: a shared rule, or a cart or order that doesn't exist.
-pub type StoreError =
+type StoreError =
     | Rule(e: shared.ShopError)
     | Invalid(errors: List[shared.ShopError])
     | NoCart(id: i64)
@@ -91,7 +91,7 @@ impl From[shared.ShopError] for StoreError {
     fn from(value: shared.ShopError) -> StoreError { Rule(value) }
 }
 
-type Db = {
+private type Db = {
     products: Map[i64, Product]
     carts: Map[i64, CartRec]
     orders: Map[i64, Order]
@@ -101,7 +101,7 @@ type Db = {
 
 /// Counters for the admin API.
 @[derive(Serialize)]
-pub type Stats = {
+type Stats = {
     products: i64
     units_in_stock: i64
     open_carts: i64
@@ -110,14 +110,14 @@ pub type Stats = {
 }
 
 /// The shop's state; copies share it.
-pub type Store = { st: sync.Lock[Db] }
+type Store = { st: sync.Lock[Db] }
 
-fn product(id: i64, sku: str, name: str, desc: str, cents: i64, stock: i64) -> Product {
+private fn product(id: i64, sku: str, name: str, desc: str, cents: i64, stock: i64) -> Product {
     Product(id, String.from(sku), String.from(name), String.from(desc), money.Money(cents), stock)
 }
 
 /// The demo catalog.
-pub fn catalog() -> List[Product] {
+fn catalog() -> List[Product] {
     let mut ps: List[Product] = List.new()
     ps.push(product(1, "EID-MUG", "Eider mug", "A 350 ml stoneware mug with the eider duck on it.", 1299, 25))
     ps.push(product(2, "EID-TEE", "Eider T-shirt", "Organic cotton, the duck on the front, `uses io` on the back.", 2400, 12))
@@ -128,27 +128,27 @@ pub fn catalog() -> List[Product] {
     ps
 }
 
-pub fn store_with(products: List[Product]) -> Store {
+fn store_with(products: List[Product]) -> Store {
     let mut m: Map[i64, Product] = Map.new()
     for p in products { m.insert(p.id, p) }
     Store(sync.lock(Db(m, Map.new(), Map.new(), 1, 1)))
 }
 
-pub fn store() -> Store { store_with(catalog()) }
+fn store() -> Store { store_with(catalog()) }
 
 // ---- helpers inside a critical section (they take the state, never the lock)
 
-fn find_product(d: Db, id: i64) -> Result[Product, StoreError] {
+private fn find_product(d: Db, id: i64) -> Result[Product, StoreError] {
     match d.products.get(id) {
         Some(p) => Ok(p)
         None => Err(Rule(shared.UnknownProduct(id)))
     }
 }
 
-fn find_cart(d: Db, id: i64) -> Result[CartRec, StoreError] { d.carts.get(id).ok_or(NoCart(id)) }
+private fn find_cart(d: Db, id: i64) -> Result[CartRec, StoreError] { d.carts.get(id).ok_or(NoCart(id)) }
 
 /// The priced lines of `items`, as shared/cart takes them.
-fn lines_of(d: Db, items: List[cart.Item]) -> Result[List[cart.Line], StoreError] {
+private fn lines_of(d: Db, items: List[cart.Item]) -> Result[List[cart.Line], StoreError] {
     let mut out: List[cart.Line] = List.new()
     for it in items {
         let p = find_product(d, it.product_id)?
@@ -157,14 +157,14 @@ fn lines_of(d: Db, items: List[cart.Item]) -> Result[List[cart.Line], StoreError
     Ok(out)
 }
 
-fn coupon_of(code: Option[String]) -> Option[coupon.Coupon] {
+private fn coupon_of(code: Option[String]) -> Option[coupon.Coupon] {
     match code {
         Some(c) => coupon.find(c).ok()
         None => None
     }
 }
 
-fn view(d: Db, c: CartRec) -> Result[CartView, StoreError] {
+private fn view(d: Db, c: CartRec) -> Result[CartView, StoreError] {
     let lines = lines_of(d, c.items)?
     let q = cart.quote(lines, coupon_of(c.coupon.copy()))?
     let mut vs: List[ViewLine] = List.new()
@@ -177,7 +177,7 @@ fn view(d: Db, c: CartRec) -> Result[CartView, StoreError] {
 }
 
 /// Changes the cart `id` with `f` (the items, `inout`) and shows it. On Err nothing is stored.
-fn change(inout d: Db, id: i64, f: fn(Db, inout List[cart.Item]) -> Result[i64, StoreError]) -> Result[CartView, StoreError] {
+private fn change(inout d: Db, id: i64, f: fn(Db, inout List[cart.Item]) -> Result[i64, StoreError]) -> Result[CartView, StoreError] {
     let mut c = find_cart(d, id)?
     f(d, inout c.items)?
     d.carts.insert(id, c.copy())
@@ -355,7 +355,7 @@ impl Store {
 }
 
 /// The text of a store error, for problem+json.
-pub fn message(e: StoreError) -> String {
+fn message(e: StoreError) -> String {
     match e {
         Rule(r) => shared.message(r)
         Invalid { .. } => String.from("the order details are not valid")

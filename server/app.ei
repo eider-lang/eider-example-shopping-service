@@ -22,7 +22,7 @@ import server.assets
 /// What the application is made of besides the store. `log` takes the access log, `tracer`
 /// the spans, `cors` says which origins may call the API from a browser (the Vite dev
 /// server), `admin` checks the bearer token of /rpc and gives the principal.
-pub type Parts = {
+type Parts = {
     log: logging.Logger
     tracer: trace.Tracer
     metrics: metrics.Metrics
@@ -34,7 +34,7 @@ pub type Parts = {
 }
 
 /// The service with every route, before the middleware (also what `--openapi` prints).
-pub fn routes(s: store.Store, p_admin: fn(List[u8]) -> Option[List[u8]], p_metrics: metrics.Metrics, web_root: List[u8], now_ns: fn() -> i64) -> openapi.Service uses fs {
+fn routes(s: store.Store, p_admin: fn(List[u8]) -> Option[List[u8]], p_metrics: metrics.Metrics, web_root: List[u8], now_ns: fn() -> i64) -> openapi.Service uses fs {
     let mut svc = api.service(s, now_ns)
     svc.raw("GET", "/metrics", p_metrics.handler())
     svc.raw("POST", "/rpc", middleware.bearer("Eider Shop admin", p_admin, jsonrpc.handler(admin.table(s))))
@@ -43,7 +43,7 @@ pub fn routes(s: store.Store, p_admin: fn(List[u8]) -> Option[List[u8]], p_metri
 }
 
 /// The application.
-pub fn app(s: store.Store, p: Parts) -> http.Handler uses io, clock, fs {
+fn app(s: store.Store, p: Parts) -> http.Handler uses io, clock, fs {
     let svc = routes(s, p.admin, p.metrics, p.web_root, p.now_ns)
     let inner = middleware.cors(p.cors, svc.handler())
     middleware.request_id(p.ids, trace.wrap(p.tracer, middleware.access_log_with(p.log, p.metrics.wrap(middleware.problems(inner)))))

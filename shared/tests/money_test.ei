@@ -5,7 +5,7 @@ import json
 import shared.money
 
 
-fn m(c: i64) -> money.Money { money.of(c).unwrap() }
+private fn m(c: i64) -> money.Money { money.of(c).unwrap() }
 
 test "of keeps amounts in range" {
     assert money.of(0).is_ok()
@@ -50,7 +50,7 @@ test "format" {
 
 /// A record with an amount, shaped like the shop's: the field adapter is this package's `money`.
 @[derive(Serialize, Deserialize)]
-type Priced = { @[serialization(name = "price_cents", with = money)] price: money.Money }
+private type Priced = { @[serialization(name = "price_cents", with = money)] price: money.Money }
 
 test "the field adapter writes a bare number and reads only 0 to MAX_CENTS" {
     testing.assert_eq(json.to_string(Priced(m(1299))).unwrap(), String.from("{{\"price_cents\":1299}}"))

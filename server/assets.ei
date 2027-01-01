@@ -17,10 +17,10 @@ import std.fs
 import http
 import http.problem
 
-fn lit(s: str) -> List[u8] { String.from(s).bytes() }
+private fn lit(s: str) -> List[u8] { String.from(s).bytes() }
 
 /// The media type for a file name, by extension.
-pub fn media_type(name: List[u8]) -> str {
+fn media_type(name: List[u8]) -> str {
     let dot = match bytes.rfind_byte(name, 46) {
         Some(i) => i
         None => { return "application/octet-stream" }
@@ -41,7 +41,7 @@ pub fn media_type(name: List[u8]) -> str {
 }
 
 /// The relative file a request path names, or None when it may not be served.
-pub fn safe_path(rest: List[u8]) -> Option[List[u8]] {
+fn safe_path(rest: List[u8]) -> Option[List[u8]] {
     if rest.len() == 0 { return Some(lit("index.html")) }
     if bytes.starts_with(rest, lit("api/")) || bytes.eq(rest, lit("api")) { return None }
     for seg in bytes.split(rest, 47) {
@@ -53,11 +53,11 @@ pub fn safe_path(rest: List[u8]) -> Option[List[u8]] {
     Some(rest)
 }
 
-fn not_found() -> http.Response { problem.not_found("no such page or file").response() }
+private fn not_found() -> http.Response { problem.not_found("no such page or file").response() }
 
 /// A handler serving the files under `root`. Hashed build output (`assets/`) is cached for
 /// a year; everything else is revalidated.
-pub fn handler(root: List[u8]) -> http.Handler uses fs {
+fn handler(root: List[u8]) -> http.Handler uses fs {
     |q: http.Request| -> http.Response {
         let rest = q.param("path").unwrap_or(List.new())
         let rel = match safe_path(rest) {
@@ -83,7 +83,7 @@ pub fn handler(root: List[u8]) -> http.Handler uses fs {
 }
 
 /// The page at `/` when the front end hasn't been built.
-fn missing_build(root: List[u8]) -> http.Response {
+private fn missing_build(root: List[u8]) -> http.Response {
     let mut b = lit("<!doctype html><title>Eider Shop</title><p>The web front end is not built: run <code>sh scripts/build.sh</code> (looked in <code>")
     bytes.append(inout b, root)
     bytes.append(inout b, lit("</code>). The API is at <a href=\"/openapi.json\">/openapi.json</a>.</p>"))
