@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0
+
+For Eider 0.13: the version and the `eider` series move to 0.13 with the toolchain; no source changes.
+
 ## 0.12.0
 
 - For Eider 0.12: `main` returns an `error.Failure`, and the libraries' errors are typed.
