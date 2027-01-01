@@ -7,7 +7,7 @@
 #   eider lint                 [lints] in each eider.toml: every lint denied (shared: see below)
 #   web                        tsc, vitest (the wasm module and the client), Playwright
 # Exits non-zero when anything fails. SKIP_BUILD=1 skips the build; SKIP_E2E_BROWSER=1
-# skips Playwright.
+# skips Playwright; WITHOUT_WEB=1 builds and tests only what is written in Eider.
 set -eu
 . "$(dirname "$0")/env.sh"
 
@@ -34,6 +34,8 @@ for t in tests/store_test.ei tests/api_test.ei; do echo "-- $t"; eider test "$t"
 
 step "server: end to end over loopback"
 eider run tests/e2e_test.ei
+
+if [ "${WITHOUT_WEB:-}" = 1 ]; then step "all tests passed, without web"; exit 0; fi
 
 step "web: typecheck and unit tests"
 cd "$ROOT/web"
